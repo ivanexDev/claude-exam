@@ -1,0 +1,912 @@
+{
+  "scenarios": [
+    { "id": 1, "name": "Customer Support Resolution Agent", "domains": [1, 2, 5] },
+    { "id": 2, "name": "Code Generation with Claude Code", "domains": [3, 5] },
+    { "id": 3, "name": "Multi-Agent Research System", "domains": [1, 2, 5] },
+    { "id": 4, "name": "Developer Productivity with Claude", "domains": [2, 3, 1] },
+    { "id": 5, "name": "Claude Code for Continuous Integration", "domains": [3, 4] },
+    { "id": 6, "name": "Structured Data Extraction", "domains": [4, 5] }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "scenario_id": 1,
+      "domain": 1,
+      "task_statement": "1.4",
+      "question": "Production data shows that in 12% of cases, your agent skips get_customer entirely and calls lookup_order using only the customer's stated name, occasionally leading to misidentified accounts and incorrect refunds. What change would most effectively address this reliability issue?",
+      "options": [
+        "A) Add a programmatic prerequisite that blocks lookup_order and process_refund calls until get_customer has returned a verified customer ID.",
+        "B) Enhance the system prompt to state that customer verification via get_customer is mandatory before any order operations.",
+        "C) Add few-shot examples showing the agent always calling get_customer first, even when customers volunteer order details.",
+        "D) Implement a routing classifier that analyzes each request and enables only the subset of tools appropriate for that request type."
+      ],
+      "correct_index": 0,
+      "explanation": "When a specific tool sequence is required for critical business logic (like verifying customer identity before processing refunds), programmatic enforcement provides deterministic guarantees that prompt-based approaches cannot. Options B and C rely on probabilistic LLM compliance, which is insufficient when errors have financial consequences. Option D addresses tool availability rather than tool ordering, which is not the actual problem."
+    },
+    {
+      "id": 2,
+      "scenario_id": 1,
+      "domain": 2,
+      "task_statement": "2.1",
+      "question": "Production logs show the agent frequently calls get_customer when users ask about orders (e.g., \"check my order #12345\"), instead of calling lookup_order. Both tools have minimal descriptions (\"Retrieves customer information\" / \"Retrieves order details\") and accept similar identifier formats. What's the most effective first step to improve tool selection reliability?",
+      "options": [
+        "A) Add few-shot examples to the system prompt demonstrating correct tool selection patterns, with 5-8 examples showing order-related queries routing to lookup_order.",
+        "B) Expand each tool's description to include input formats it handles, example queries, edge cases, and boundaries explaining when to use it versus similar tools.",
+        "C) Implement a routing layer that parses user input before each turn and pre-selects the appropriate tool based on detected keywords and identifier patterns.",
+        "D) Consolidate both tools into a single lookup_entity tool that accepts any identifier and internally determines which backend to query."
+      ],
+      "correct_index": 1,
+      "explanation": "Tool descriptions are the primary mechanism LLMs use for tool selection. When descriptions are minimal, models lack the context to differentiate between similar tools. Option B directly addresses this root cause with a low-effort, high-leverage fix. Few-shot examples (A) add token overhead without fixing the underlying issue. A routing layer (C) is over-engineered and bypasses the LLM's natural language understanding. Consolidating tools (D) is a valid architectural choice but requires more effort than a 'first step' warrants."
+    },
+    {
+      "id": 3,
+      "scenario_id": 1,
+      "domain": 5,
+      "task_statement": "5.2",
+      "question": "Your agent achieves 55% first-contact resolution, well below the 80% target. Logs show it escalates straightforward cases (standard damage replacements with photo evidence) while attempting to autonomously handle complex situations requiring policy exceptions. What's the most effective way to improve escalation calibration?",
+      "options": [
+        "A) Add explicit escalation criteria to your system prompt with few-shot examples demonstrating when to escalate versus resolve autonomously.",
+        "B) Have the agent self-report a confidence score (1-10) before each response and automatically route requests to humans when confidence falls below a threshold.",
+        "C) Deploy a separate classifier model trained on historical tickets to predict which requests need escalation before the main agent begins processing.",
+        "D) Implement sentiment analysis to detect customer frustration levels and automatically escalate when negative sentiment exceeds a threshold."
+      ],
+      "correct_index": 0,
+      "explanation": "Adding explicit escalation criteria with few-shot examples directly addresses the root cause: unclear decision boundaries. This is the proportionate first response before adding infrastructure. Option B fails because LLM self-reported confidence is poorly calibrated. Option C is over-engineered, requiring labeled data and ML infrastructure when prompt optimization hasn't been tried. Option D solves a different problem entirely; sentiment doesn't correlate with case complexity."
+    },
+    {
+      "id": 4,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.2",
+      "question": "You want to create a custom /review slash command that runs your team's standard code review checklist. This command should be available to every developer when they clone or pull the repository. Where should you create this command file?",
+      "options": [
+        "A) In the .claude/commands/ directory in the project repository.",
+        "B) In ~/.claude/commands/ in each developer's home directory.",
+        "C) In the CLAUDE.md file at the project root.",
+        "D) In a .claude/config.json file with a commands array."
+      ],
+      "correct_index": 0,
+      "explanation": "Project-scoped custom slash commands should be stored in the .claude/commands/ directory within the repository. These commands are version-controlled and automatically available to all developers when they clone or pull the repo. Option B (~/.claude/commands/) is for personal commands that aren't shared via version control. Option C (CLAUDE.md) is for project instructions and context, not command definitions. Option D describes a configuration mechanism that doesn't exist in Claude Code."
+    },
+    {
+      "id": 5,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.4",
+      "question": "You've been assigned to restructure the team's monolithic application into microservices. This will involve changes across dozens of files and requires decisions about service boundaries and module dependencies. Which approach should you take?",
+      "options": [
+        "A) Enter plan mode to explore the codebase, understand dependencies, and design an implementation approach before making changes.",
+        "B) Start with direct execution and make changes incrementally, letting the implementation reveal the natural service boundaries.",
+        "C) Use direct execution with comprehensive upfront instructions detailing exactly how each service should be structured.",
+        "D) Begin in direct execution mode and only switch to plan mode if you encounter unexpected complexity during implementation."
+      ],
+      "correct_index": 0,
+      "explanation": "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, and architectural decisions — exactly what monolith-to-microservices restructuring requires. It enables safe codebase exploration and design before committing to changes. Option B risks costly rework when dependencies are discovered late. Option C assumes you already know the right structure without exploring the code. Option D ignores that the complexity is already stated in the requirements."
+    },
+    {
+      "id": 6,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.3",
+      "question": "Your codebase has distinct areas with different coding conventions. Test files are spread throughout the codebase alongside the code they test (e.g., Button.test.tsx next to Button.tsx), and you want all tests to follow the same conventions regardless of location. What's the most maintainable way to ensure Claude automatically applies the correct conventions when generating code?",
+      "options": [
+        "A) Create rule files in .claude/rules/ with YAML frontmatter specifying glob patterns to conditionally apply conventions based on file paths.",
+        "B) Consolidate all conventions in the root CLAUDE.md file under headers for each area, relying on Claude to infer which section applies.",
+        "C) Create skills in .claude/skills/ for each code type that include the relevant conventions in their SKILL.md files.",
+        "D) Place a separate CLAUDE.md file in each subdirectory containing that area's specific conventions."
+      ],
+      "correct_index": 0,
+      "explanation": ".claude/rules/ with glob patterns (e.g., **/*.test.tsx) allows conventions to be automatically applied based on file paths regardless of directory location — essential for test files spread throughout the codebase. Option B relies on inference rather than explicit matching, making it unreliable. Option C requires manual skill invocation. Option D can't easily handle files spread across many directories since CLAUDE.md files are directory-bound."
+    },
+    {
+      "id": 7,
+      "scenario_id": 3,
+      "domain": 1,
+      "task_statement": "1.2",
+      "question": "After running the multi-agent research system on the topic 'impact of AI on creative industries', the final reports cover only visual arts, completely missing music, writing, and film production. The coordinator's logs show it decomposed the topic into: 'AI in digital art creation', 'AI in graphic design', and 'AI in photography'. What is the most likely root cause?",
+      "options": [
+        "A) The synthesis agent lacks instructions for identifying coverage gaps in the findings it receives from other agents.",
+        "B) The coordinator agent's task decomposition is too narrow, resulting in subagent assignments that don't cover all relevant domains of the topic.",
+        "C) The web search agent's queries are not comprehensive enough and need to be expanded to cover more creative industry sectors.",
+        "D) The document analysis agent is filtering out sources related to non-visual creative industries due to overly restrictive relevance criteria."
+      ],
+      "correct_index": 1,
+      "explanation": "The coordinator's logs reveal the root cause directly: it decomposed 'creative industries' into only visual arts subtasks, completely omitting music, writing, and film. The subagents executed their assigned tasks correctly — the problem is what they were assigned. Options A, C, and D incorrectly blame downstream agents that are working correctly within their assigned scope."
+    },
+    {
+      "id": 8,
+      "scenario_id": 3,
+      "domain": 5,
+      "task_statement": "5.3",
+      "question": "The web search subagent times out while researching a complex topic. You need to design how this failure information flows back to the coordinator agent. Which error propagation approach best enables intelligent recovery?",
+      "options": [
+        "A) Return structured error context to the coordinator including the failure type, the attempted query, any partial results, and potential alternative approaches.",
+        "B) Implement automatic retry logic with exponential backoff within the subagent, returning a generic 'search unavailable' status only after all retries are exhausted.",
+        "C) Catch the timeout within the subagent and return an empty result set marked as successful.",
+        "D) Propagate the timeout exception directly to a top-level handler that terminates the entire research workflow."
+      ],
+      "correct_index": 0,
+      "explanation": "Structured error context gives the coordinator the information it needs to make intelligent recovery decisions — whether to retry with a modified query, try an alternative approach, or proceed with partial results. Option B's generic status hides valuable context from the coordinator. Option C suppresses the error by marking failure as success, preventing any recovery. Option D terminates the entire workflow unnecessarily when recovery strategies could succeed."
+    },
+    {
+      "id": 9,
+      "scenario_id": 3,
+      "domain": 2,
+      "task_statement": "2.3",
+      "question": "The synthesis agent frequently needs to verify specific claims. Currently, when verification is needed, the synthesis agent returns control to the coordinator, which invokes the web search agent, then re-invokes synthesis. This adds 2-3 round trips and increases latency by 40%. Your evaluation shows 85% of verifications are simple fact-checks while 15% require deeper investigation. What's the most effective approach to reduce overhead?",
+      "options": [
+        "A) Give the synthesis agent a scoped verify_fact tool for simple lookups, while complex verifications continue delegating to the web search agent through the coordinator.",
+        "B) Have the synthesis agent accumulate all verification needs and return them as a batch to the coordinator at the end of its pass.",
+        "C) Give the synthesis agent access to all web search tools so it can handle any verification need directly without round-trips through the coordinator.",
+        "D) Have the web search agent proactively cache extra context around each source during initial research, anticipating what the synthesis agent might need to verify."
+      ],
+      "correct_index": 0,
+      "explanation": "Option A applies the principle of least privilege by giving the synthesis agent only what it needs for the 85% common case (simple fact verification) while preserving the existing coordination pattern for complex cases. Option B's batching approach creates blocking dependencies since synthesis steps may depend on earlier verified facts. Option C over-provisions the synthesis agent, violating separation of concerns. Option D relies on speculative caching that cannot reliably predict what the synthesis agent will need."
+    },
+    {
+      "id": 10,
+      "scenario_id": 5,
+      "domain": 3,
+      "task_statement": "3.6",
+      "question": "Your pipeline script runs 'claude \"Analyze this pull request for security issues\"' but the job hangs indefinitely. Logs indicate Claude Code is waiting for interactive input. What's the correct approach to run Claude Code in an automated pipeline?",
+      "options": [
+        "A) Add the -p flag: claude -p \"Analyze this pull request for security issues\"",
+        "B) Set the environment variable CLAUDE_HEADLESS=true before running the command.",
+        "C) Redirect stdin from /dev/null: claude \"Analyze this pull request for security issues\" < /dev/null",
+        "D) Add the --batch flag: claude --batch \"Analyze this pull request for security issues\""
+      ],
+      "correct_index": 0,
+      "explanation": "The -p (or --print) flag is the documented way to run Claude Code in non-interactive mode. It processes the prompt, outputs the result to stdout, and exits without waiting for user input — exactly what CI/CD pipelines require. The other options reference non-existent features (CLAUDE_HEADLESS environment variable, --batch flag) or use Unix workarounds that don't properly address Claude Code's command syntax."
+    },
+    {
+      "id": 11,
+      "scenario_id": 5,
+      "domain": 4,
+      "task_statement": "4.5",
+      "question": "Your team wants to reduce API costs for automated analysis. Currently, real-time Claude calls power two workflows: (1) a blocking pre-merge check that must complete before developers can merge, and (2) a technical debt report generated overnight for review the next morning. Your manager proposes switching both to the Message Batches API for its 50% cost savings. How should you evaluate this proposal?",
+      "options": [
+        "A) Use batch processing for the technical debt reports only; keep real-time calls for pre-merge checks.",
+        "B) Switch both workflows to batch processing with status polling to check for completion.",
+        "C) Keep real-time calls for both workflows to avoid batch result ordering issues.",
+        "D) Switch both to batch processing with a timeout fallback to real-time if batches take too long."
+      ],
+      "correct_index": 0,
+      "explanation": "The Message Batches API offers 50% cost savings but has processing times up to 24 hours with no guaranteed latency SLA. This makes it unsuitable for blocking pre-merge checks where developers wait for results, but ideal for overnight batch jobs like technical debt reports. Option B is wrong because relying on 'often faster' completion isn't acceptable for blocking workflows. Option C reflects a misconception — batch results can be correlated using custom_id fields. Option D adds unnecessary complexity."
+    },
+    {
+      "id": 12,
+      "scenario_id": 5,
+      "domain": 4,
+      "task_statement": "4.6",
+      "question": "A pull request modifies 14 files across the stock tracking module. Your single-pass review produces inconsistent results: detailed feedback for some files but superficial comments for others, obvious bugs missed, and contradictory feedback — flagging a pattern as problematic in one file while approving identical code elsewhere. How should you restructure the review?",
+      "options": [
+        "A) Split into focused passes: analyze each file individually for local issues, then run a separate integration-focused pass examining cross-file data flow.",
+        "B) Require developers to split large PRs into smaller submissions of 3-4 files before the automated review runs.",
+        "C) Switch to a higher-tier model with a larger context window to give all 14 files adequate attention in one pass.",
+        "D) Run three independent review passes on the full PR and only flag issues that appear in at least two of the three runs."
+      ],
+      "correct_index": 0,
+      "explanation": "Splitting reviews into focused passes directly addresses the root cause: attention dilution when processing many files at once. File-by-file analysis ensures consistent depth, while a separate integration pass catches cross-file issues. Option B shifts burden to developers without improving the system. Option C misunderstands that larger context windows don't solve attention quality issues. Option D would suppress detection of real bugs by requiring consensus on issues that may only be caught intermittently."
+    },
+    {
+      "id": 13,
+      "scenario_id": 1,
+      "domain": 1,
+      "task_statement": "1.1",
+      "question": "Your customer support agent occasionally terminates early after calling a tool, without waiting for the tool result to inform the next action. What is the correct agentic loop behavior that should be implemented?",
+      "options": [
+        "A) The loop should continue when stop_reason is 'tool_use' and terminate only when stop_reason is 'end_turn'.",
+        "B) The loop should terminate after each tool call and restart with a fresh context to avoid token accumulation.",
+        "C) The loop should parse the assistant's text response to determine whether more tools are needed.",
+        "D) The loop should set a maximum of 5 iterations and terminate regardless of stop_reason after that limit."
+      ],
+      "correct_index": 0,
+      "explanation": "The correct agentic loop checks stop_reason: 'tool_use' means the model wants to call a tool and the loop must continue; 'end_turn' means the model is done and the loop terminates. Options B and D are anti-patterns — restarting fresh loses context, and arbitrary caps as the primary stopping mechanism bypass the model's natural decision-making. Option C (parsing text) is unreliable and bypasses the structured stop_reason mechanism."
+    },
+    {
+      "id": 14,
+      "scenario_id": 1,
+      "domain": 1,
+      "task_statement": "1.5",
+      "question": "Your customer support agent processes refunds autonomously. You need to ensure that refunds exceeding $500 are never processed without human approval, regardless of what the agent decides. What's the most reliable implementation?",
+      "options": [
+        "A) Implement a tool call interception hook that blocks process_refund calls exceeding $500 and redirects to an escalate_to_human workflow.",
+        "B) Add a clear instruction in the system prompt: 'Never process refunds over $500 without human approval.'",
+        "C) Add few-shot examples demonstrating the agent escalating all refunds over $500 to a human agent.",
+        "D) Implement post-processing validation that checks completed refunds and triggers reversals for policy violations."
+      ],
+      "correct_index": 0,
+      "explanation": "Hooks provide deterministic enforcement — they intercept the tool call before execution and cannot be bypassed by model behavior. When business rules require guaranteed compliance (like financial thresholds), programmatic enforcement is required. Options B and C rely on probabilistic LLM compliance, which has a non-zero failure rate. Option D detects violations after they occur — the refund has already been processed, making reversal costly."
+    },
+    {
+      "id": 15,
+      "scenario_id": 3,
+      "domain": 1,
+      "task_statement": "1.3",
+      "question": "You're building a multi-agent research system where a coordinator spawns subagents. The synthesis subagent consistently produces summaries that ignore key facts found by the web search subagent. What is the most likely cause?",
+      "options": [
+        "A) The synthesis subagent needs access to the coordinator's full conversation history to understand what was researched.",
+        "B) The web search subagent's findings are not being explicitly passed in the synthesis subagent's prompt — subagents don't inherit parent context automatically.",
+        "C) The synthesis subagent is limited by its context window and cannot process all the web search results.",
+        "D) The coordinator needs to summarize findings before passing them to the synthesis subagent to reduce token usage."
+      ],
+      "correct_index": 1,
+      "explanation": "Subagents operate with isolated context — they do not automatically inherit the coordinator's conversation history or other subagents' results. The findings from the web search subagent must be explicitly included in the synthesis subagent's prompt. Option A is wrong because subagents can't access coordinator history automatically. Option C might be a secondary concern but isn't the most likely cause. Option D would actually make the problem worse by removing detail."
+    },
+    {
+      "id": 16,
+      "scenario_id": 3,
+      "domain": 1,
+      "task_statement": "1.3",
+      "question": "Your multi-agent research pipeline runs subagents sequentially, causing high latency. The coordinator invokes the web search agent, waits for completion, then invokes the document analysis agent, waits, then invokes synthesis. How should you restructure this for better performance?",
+      "options": [
+        "A) Have the coordinator emit multiple Task tool calls in a single response to spawn the web search and document analysis agents in parallel.",
+        "B) Implement a message queue that batches all subagent requests and processes them asynchronously.",
+        "C) Run all three subagents simultaneously and have each one poll for the others' results before proceeding.",
+        "D) Use a single subagent that combines web search, document analysis, and synthesis into one sequential workflow."
+      ],
+      "correct_index": 0,
+      "explanation": "Parallel subagent execution is achieved by emitting multiple Task tool calls in a single coordinator response — this spawns subagents simultaneously rather than sequentially. This is the built-in mechanism for parallelism in the Agent SDK. Option B adds unnecessary infrastructure. Option C requires subagents to coordinate with each other, violating hub-and-spoke architecture. Option D eliminates the benefits of specialization."
+    },
+    {
+      "id": 17,
+      "scenario_id": 1,
+      "domain": 2,
+      "task_statement": "2.2",
+      "question": "Your MCP tools return generic error messages like 'Operation failed' when backend services are unavailable. The agent retries the same operation repeatedly and eventually gives up without attempting any recovery strategies. What structured error response pattern would best enable intelligent recovery?",
+      "options": [
+        "A) Return structured error metadata including errorCategory (transient/validation/permission), isRetryable boolean, and human-readable descriptions.",
+        "B) Return a standardized HTTP status code (503) so the agent can infer the error type from industry conventions.",
+        "C) Throw unhandled exceptions so the error propagates to the agent's top-level error handler.",
+        "D) Return detailed stack traces so the agent can diagnose the root cause of the failure."
+      ],
+      "correct_index": 0,
+      "explanation": "Structured error metadata gives the agent the information needed for intelligent recovery: errorCategory distinguishes transient (retry) from validation (fix input) from permission (escalate) errors; isRetryable prevents wasted retry attempts on non-retryable errors. HTTP status codes (B) are not part of the MCP protocol and require inference. Stack traces (D) are for developers, not agents, and reveal implementation details without enabling recovery decisions."
+    },
+    {
+      "id": 18,
+      "scenario_id": 1,
+      "domain": 2,
+      "task_statement": "2.4",
+      "question": "Your team wants to share an MCP server configuration for a GitHub integration across all developers on the project. The server requires a GitHub personal access token. What's the correct way to configure this?",
+      "options": [
+        "A) Add the server to .mcp.json at the project root with ${GITHUB_TOKEN} environment variable expansion for the credential.",
+        "B) Add the server to ~/.claude.json on each developer's machine with their individual tokens hardcoded.",
+        "C) Store the token directly in .mcp.json and add it to .gitignore to prevent accidental commits.",
+        "D) Configure the server in CLAUDE.md with instructions for developers to set their own tokens."
+      ],
+      "correct_index": 0,
+      "explanation": ".mcp.json is the project-scoped configuration file for shared MCP servers. Environment variable expansion (${GITHUB_TOKEN}) allows each developer to set their own token in their environment without committing secrets to version control. Option B uses user-level config which doesn't share via git. Option C storing tokens directly in files is a security risk even with .gitignore. CLAUDE.md (D) is for instructions, not server configuration."
+    },
+    {
+      "id": 19,
+      "scenario_id": 4,
+      "domain": 2,
+      "task_statement": "2.5",
+      "question": "You need to find all files in a codebase that call a specific function named 'processPayment'. Which built-in tool is most appropriate for this task?",
+      "options": [
+        "A) Grep — to search file contents for the pattern 'processPayment' across the codebase.",
+        "B) Glob — to find files matching a naming pattern related to payment processing.",
+        "C) Read — to read each file sequentially and scan for the function call manually.",
+        "D) Bash — to run a custom find command with complex filtering logic."
+      ],
+      "correct_index": 0,
+      "explanation": "Grep is designed for content search — searching file contents for patterns like function names, error messages, or import statements. It's the correct tool when you know what you're looking for in the code. Glob (B) matches file paths/names, not content. Read (C) would require reading every file individually, which is inefficient. Bash (D) could work but Grep is the dedicated, more reliable built-in for this purpose."
+    },
+    {
+      "id": 20,
+      "scenario_id": 4,
+      "domain": 2,
+      "task_statement": "2.5",
+      "question": "You want to find all TypeScript test files in a project, regardless of their directory location. Which built-in tool should you use?",
+      "options": [
+        "A) Glob with pattern **/*.test.ts to match all TypeScript test files across all directories.",
+        "B) Grep with pattern '.test.ts' to search file contents for test-related code.",
+        "C) Read to browse the directory structure and identify test files manually.",
+        "D) Bash with 'find . -name \"*.test.ts\"' for maximum control over the search."
+      ],
+      "correct_index": 0,
+      "explanation": "Glob is designed for file path pattern matching — finding files by name or extension patterns regardless of directory location. The pattern **/*.test.ts matches all TypeScript test files at any depth. Grep (B) searches file contents, not file names. Read (C) is for reading specific files, not discovery. Bash/find (D) works but Glob is the dedicated built-in tool for this pattern-matching task."
+    },
+    {
+      "id": 21,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.1",
+      "question": "A new developer joins your team and reports that Claude Code isn't following the coding standards that other team members see. After investigation, you find the standards are in ~/.claude/CLAUDE.md on one senior developer's machine. What's the correct fix?",
+      "options": [
+        "A) Move the standards to .claude/CLAUDE.md or CLAUDE.md at the project root so they're version-controlled and shared with all team members.",
+        "B) Ask each new developer to copy the same ~/.claude/CLAUDE.md content to their own home directory.",
+        "C) Add the standards to a README.md file and instruct Claude to read it at the start of each session.",
+        "D) Put the standards in a .env file at the project root that Claude Code reads automatically."
+      ],
+      "correct_index": 0,
+      "explanation": "User-level settings in ~/.claude/CLAUDE.md apply only to that specific user and are NOT shared via version control. Project-level configuration must go in .claude/CLAUDE.md or CLAUDE.md at the project root to be committed to the repository and automatically available to all team members. Option B is error-prone and doesn't scale. Options C and D describe mechanisms that don't work as described."
+    },
+    {
+      "id": 22,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.1",
+      "question": "Your project has a very large CLAUDE.md file that has become hard to maintain. It contains React conventions, API conventions, testing conventions, and deployment procedures. What's the recommended approach to organize this?",
+      "options": [
+        "A) Split the content into focused topic-specific files in .claude/rules/ (e.g., testing.md, api-conventions.md) and use @import in CLAUDE.md to reference them.",
+        "B) Keep one large CLAUDE.md but add a table of contents at the top to help Claude navigate the document.",
+        "C) Create separate git branches for each convention set and merge them as needed.",
+        "D) Move each convention set to its own project repository and reference them as git submodules."
+      ],
+      "correct_index": 0,
+      "explanation": "The .claude/rules/ directory is specifically designed for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md. The @import syntax allows selective inclusion of relevant standards in each package's CLAUDE.md. This reduces irrelevant context and token usage, and makes each file focused and maintainable. Options B-D don't leverage Claude Code's built-in modular configuration capabilities."
+    },
+    {
+      "id": 23,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.2",
+      "question": "You create a skill in .claude/skills/ that does an extensive codebase analysis and produces a 50-page report. Running it during a coding session fills the conversation context with verbose output, making subsequent interactions less effective. What frontmatter option should you add to the SKILL.md?",
+      "options": [
+        "A) context: fork — to run the skill in an isolated sub-agent context, preventing skill outputs from polluting the main conversation.",
+        "B) output: suppress — to discard the skill's output and only show a summary.",
+        "C) context: isolated — to create a separate thread for the skill execution.",
+        "D) memory: clear — to automatically clear conversation context after the skill runs."
+      ],
+      "correct_index": 0,
+      "explanation": "The context: fork frontmatter option runs the skill in an isolated sub-agent context. The skill's verbose output stays in that isolated context and only a summary is returned to the main conversation, preventing context pollution. Options B, C, and D describe frontmatter options that don't exist in Claude Code's skill configuration."
+    },
+    {
+      "id": 24,
+      "scenario_id": 5,
+      "domain": 3,
+      "task_statement": "3.6",
+      "question": "Your CI pipeline generates code review comments as unstructured text, making it difficult to programmatically post them as inline PR comments. You need Claude Code to output structured findings that can be parsed by your automation script. What's the correct approach?",
+      "options": [
+        "A) Use --output-format json with --json-schema to produce machine-parseable structured findings.",
+        "B) Add 'output your findings in JSON format' to the prompt and parse the text response.",
+        "C) Use the --structured flag with a template file defining the output format.",
+        "D) Post-process the text output with a separate LLM call to convert it to JSON."
+      ],
+      "correct_index": 0,
+      "explanation": "The --output-format json and --json-schema CLI flags are the documented way to enforce structured output in CI contexts. This guarantees machine-parseable output without relying on prompt instructions. Option B relies on the model consistently formatting as JSON, which is probabilistic and can fail. Options C and D describe mechanisms that either don't exist or add unnecessary complexity."
+    },
+    {
+      "id": 25,
+      "scenario_id": 5,
+      "domain": 3,
+      "task_statement": "3.6",
+      "question": "Your CI review system generates duplicate comments on PRs — when a developer pushes a new commit to address feedback, the next review re-flags issues that were already reported. How should you fix this?",
+      "options": [
+        "A) Include prior review findings in context when re-running reviews, instructing Claude to report only new or still-unaddressed issues.",
+        "B) Track all previously posted comments in a database and filter duplicate findings after generation.",
+        "C) Generate a fresh review for every commit and let developers sort out which comments are new.",
+        "D) Use session resumption (--resume) to continue the previous review session with awareness of prior findings."
+      ],
+      "correct_index": 0,
+      "explanation": "Providing prior review findings in the context when re-running allows Claude to compare the current state against what was previously reported and only surface new or unresolved issues. This is the most direct solution. Option B requires additional infrastructure and post-processing. Option C degrades developer experience by creating noise. Option D (--resume) is for Claude Code interactive sessions, not independent CI pipeline runs."
+    },
+    {
+      "id": 26,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.3",
+      "question": "You're building a document extraction system and need to guarantee that the output always conforms to your JSON schema with no syntax errors. What's the most reliable approach?",
+      "options": [
+        "A) Use tool_use with a JSON schema as the tool's input parameters, forcing the model to call the tool with schema-validated input.",
+        "B) Instruct the model in the system prompt to always output valid JSON and validate programmatically, retrying if validation fails.",
+        "C) Use temperature=0 to make the model's output deterministic and more likely to produce valid JSON.",
+        "D) Use a regex post-processor to extract JSON from the model's text output."
+      ],
+      "correct_index": 0,
+      "explanation": "Tool use with JSON schemas is the most reliable approach for guaranteed schema-compliant output — it eliminates JSON syntax errors because the API validates the tool inputs against the schema before returning. Prompt instructions (B) are probabilistic — the model may produce invalid JSON despite instructions. Temperature=0 (C) affects randomness but doesn't enforce schema compliance. Regex post-processing (D) is brittle and error-prone."
+    },
+    {
+      "id": 27,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.3",
+      "question": "Your extraction system uses tool_use with a strict JSON schema. After deployment, you notice that for some invoices, the model fabricates a 'vendor_address' field with plausible but incorrect data when the address isn't present in the document. How should you fix the schema?",
+      "options": [
+        "A) Make vendor_address an optional/nullable field in the schema so the model can return null when the information isn't present.",
+        "B) Add a required field 'address_confidence' where the model must rate its confidence in the extracted address.",
+        "C) Remove vendor_address from the schema entirely and extract it in a separate API call.",
+        "D) Add an instruction in the system prompt: 'Do not hallucinate vendor addresses that are not in the document.'"
+      ],
+      "correct_index": 0,
+      "explanation": "Designing schema fields as optional/nullable when source documents may not contain the information prevents the model from fabricating values to satisfy required fields. When a field is required, the model feels compelled to provide a value even if none exists in the source. Making it nullable allows the model to return null truthfully. Option B adds complexity without solving the hallucination root cause. Option D relies on a probabilistic instruction."
+    },
+    {
+      "id": 28,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.2",
+      "question": "Your extraction system handles documents with varied formats: some have inline citations, others use bibliographies, some embed methodology in the text, and others have structured tables. The model produces inconsistent output across these formats despite detailed instructions. What's the most effective fix?",
+      "options": [
+        "A) Add few-shot examples demonstrating correct extraction from each document structure type to help the model generalize across formats.",
+        "B) Write more detailed natural language instructions specifying how to handle each possible document format.",
+        "C) Pre-process all documents into a canonical format before sending them to Claude for extraction.",
+        "D) Route different document types to different specialized models optimized for each format."
+      ],
+      "correct_index": 0,
+      "explanation": "Few-shot examples are particularly effective for reducing inconsistency across varied document structures. They demonstrate the expected extraction behavior for each format, enabling the model to generalize to novel variations. Detailed instructions (B) alone produce inconsistent results when formats are ambiguous — this is precisely the scenario described. Pre-processing (C) adds significant engineering complexity. Routing to specialized models (D) is over-engineered."
+    },
+    {
+      "id": 29,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.4",
+      "question": "Your extraction pipeline validates that line item amounts sum to the invoice total. On re-runs after validation failure, the model produces the same incorrect output. Investigation reveals the document contains a handwritten note correcting a typo, and the stated total doesn't match the sum. What should the system do?",
+      "options": [
+        "A) Extract both the calculated total (sum of line items) and the stated total, flagging the discrepancy with a conflict_detected field for human review.",
+        "B) Retry with a more detailed prompt explaining that totals must match, up to 3 additional attempts.",
+        "C) Use the calculated total (sum of items) as the authoritative value, since it's mathematically correct.",
+        "D) Reject the document and return an error indicating it contains contradictory information."
+      ],
+      "correct_index": 0,
+      "explanation": "When source documents genuinely contain conflicting data, retries won't help — the information is in the document itself. The correct approach is to surface the conflict to humans with both values preserved. A conflict_detected boolean alongside calculated_total and stated_total lets humans review the discrepancy rather than having the system arbitrarily pick one value. Retrying (B) wastes compute on an unresolvable conflict. Options C and D either make assumptions or block processing."
+    },
+    {
+      "id": 30,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.1",
+      "question": "Your code review system flags 60% of its findings as false positives, specifically in the 'comment accuracy' category where it flags any comment without verifying if the code actually contradicts it. Developers are losing trust in all categories including the accurate ones. What's the most targeted fix?",
+      "options": [
+        "A) Replace vague accuracy instructions with an explicit rule: 'Flag comments only when the claimed behavior directly contradicts the actual code behavior.'",
+        "B) Add a general instruction: 'Be conservative and only flag issues you are highly confident about.'",
+        "C) Add a general instruction: 'Only report high-confidence findings to reduce false positives.'",
+        "D) Increase the number of few-shot examples to 10-15 to give the model more pattern matching context."
+      ],
+      "correct_index": 0,
+      "explanation": "Specific categorical criteria outperform vague confidence-based filtering. Telling the model exactly what constitutes a real issue ('claimed behavior directly contradicts actual code') is more precise than 'be conservative' or 'high-confidence only.' Options B and C are examples of general instructions that fail to improve precision — the guide specifically calls these out as ineffective. More examples (D) won't help if the underlying criteria are still vague."
+    },
+    {
+      "id": 31,
+      "scenario_id": 4,
+      "domain": 1,
+      "task_statement": "1.6",
+      "question": "A developer asks Claude Code to 'add comprehensive tests to our legacy codebase.' The codebase has 200+ files with complex interdependencies. What's the best task decomposition approach?",
+      "options": [
+        "A) First map the codebase structure and identify high-impact areas, then create a prioritized plan that adapts as dependencies are discovered during implementation.",
+        "B) Use a fixed sequential pipeline: generate tests for file 1, then file 2, through file 200, in alphabetical order.",
+        "C) Generate all tests simultaneously in parallel subagents, one per file, and merge the results.",
+        "D) Ask the developer to specify exactly which files need tests before starting, to avoid wasted effort."
+      ],
+      "correct_index": 0,
+      "explanation": "Open-ended tasks like 'add comprehensive tests' require dynamic decomposition — first understanding the structure, then identifying high-impact areas, then creating an adaptive plan. This approach handles the discovery of unexpected dependencies and prioritizes effort effectively. A fixed sequential pipeline (B) wastes effort on low-value files. Parallel generation (C) without understanding dependencies produces redundant or conflicting tests. Option D delays value unnecessarily."
+    },
+    {
+      "id": 32,
+      "scenario_id": 4,
+      "domain": 1,
+      "task_statement": "1.7",
+      "question": "You're mid-way through a complex codebase investigation with Claude Code and need to stop for the day. Tomorrow, you want to continue exactly where you left off. What's the most reliable approach?",
+      "options": [
+        "A) Use --resume <session-name> to resume the named session, and inform the agent about any files that changed overnight.",
+        "B) Copy the entire conversation history to a text file and paste it at the start of tomorrow's session.",
+        "C) Use fork_session to create a branch of the current session that persists between days.",
+        "D) Trust Claude Code's automatic session persistence — all sessions are automatically resumed."
+      ],
+      "correct_index": 0,
+      "explanation": "--resume with a session name is the correct mechanism to continue a prior investigation session. Crucially, you should inform the resumed session about any files changed since the last session to enable targeted re-analysis rather than full re-exploration. Option B is manual and error-prone. fork_session (C) is for exploring divergent approaches from a baseline, not for saving and resuming. Option D is incorrect — sessions don't automatically resume without explicit configuration."
+    },
+    {
+      "id": 33,
+      "scenario_id": 1,
+      "domain": 5,
+      "task_statement": "5.1",
+      "question": "After a long customer support session handling multiple orders, the agent starts confusing order numbers and amounts between different customer issues. What's the most effective pattern to prevent this?",
+      "options": [
+        "A) Extract transactional facts (order IDs, amounts, dates, statuses) into a persistent 'case facts' block that's included in each prompt outside the summarized conversation history.",
+        "B) Start a new conversation session for each order issue to keep contexts completely separate.",
+        "C) Instruct the agent at the start of each turn to review the full conversation history before responding.",
+        "D) Limit the number of issues handled per session to two to avoid context confusion."
+      ],
+      "correct_index": 0,
+      "explanation": "Extracting transactional facts into a persistent structured block outside the summarized conversation history ensures critical data (order IDs, amounts, dates) isn't lost during progressive summarization. This is more reliable than relying on the model to track facts within conversational prose. Starting new sessions (B) loses continuity. Reviewing full history (C) becomes expensive and unreliable as it grows. Limiting issues per session (D) doesn't scale and doesn't address the root cause."
+    },
+    {
+      "id": 34,
+      "scenario_id": 3,
+      "domain": 5,
+      "task_statement": "5.1",
+      "question": "Your multi-agent research system produces reports where the synthesis agent's conclusions are correct but the citations have disappeared — none of the findings reference their original sources. What's the root cause?",
+      "options": [
+        "A) The web search and document analysis subagents are returning verbose text summaries without structured claim-source mappings, which get lost during synthesis.",
+        "B) The synthesis agent is removing citations to produce cleaner, more readable output.",
+        "C) The context window fills up during synthesis, causing source information to be truncated.",
+        "D) The coordinator is filtering out source URLs before passing findings to the synthesis agent."
+      ],
+      "correct_index": 0,
+      "explanation": "Source attribution is lost during summarization steps when findings are compressed without preserving claim-source mappings. The fix is to require subagents to output structured claim-source mappings (source URLs, document names, relevant excerpts) that downstream agents must preserve through synthesis. Option B is unlikely behavior. Options C and D might occur but are less likely root causes than missing structured provenance from the start."
+    },
+    {
+      "id": 35,
+      "scenario_id": 4,
+      "domain": 5,
+      "task_statement": "5.4",
+      "question": "After 2 hours of codebase exploration with Claude Code, the agent starts giving inconsistent answers and referencing 'typical patterns' instead of the specific classes it discovered earlier. What's happening and what should you do?",
+      "options": [
+        "A) Context degradation is occurring. Use /compact to compress context and have the agent maintain scratchpad files with key findings to reference for subsequent questions.",
+        "B) The model is hallucinating. Restart the session with the original question.",
+        "C) The context window is full. Switch to a model with a larger context window.",
+        "D) The agent is being appropriately conservative by defaulting to general patterns when uncertain."
+      ],
+      "correct_index": 0,
+      "explanation": "In extended sessions, models start giving inconsistent answers and referencing 'typical patterns' rather than specific discovered classes — this is context degradation. /compact reduces context usage during verbose exploration, while scratchpad files provide a persistent reference for key findings that counteracts context degradation. Simply restarting (B) loses all progress. Switching models (C) is expensive and doesn't address the pattern. Option D misidentifies the problem."
+    },
+    {
+      "id": 36,
+      "scenario_id": 6,
+      "domain": 5,
+      "task_statement": "5.5",
+      "question": "Your extraction system achieves 97% overall accuracy in validation. You're about to remove human review for high-confidence extractions. What should you verify before making this change?",
+      "options": [
+        "A) Analyze accuracy by document type and field segment to verify consistent performance across all segments, not just overall.",
+        "B) Run the system for one more week at full human review to gather additional confidence.",
+        "C) Verify that the 97% accuracy holds on the most recent 100 documents processed.",
+        "D) The 97% overall accuracy is sufficient — this exceeds industry standards for automated extraction."
+      ],
+      "correct_index": 0,
+      "explanation": "Aggregate accuracy metrics (e.g., 97% overall) may mask poor performance on specific document types or fields. A system could achieve 97% overall while performing at 70% on a specific document type or field that represents high business risk. Segmented analysis by document type and field is required before reducing human review. Option B just delays the same decision. Option C is too small a sample and still uses aggregate metrics. Option D makes an unjustified assumption."
+    },
+    {
+      "id": 37,
+      "scenario_id": 1,
+      "domain": 5,
+      "task_statement": "5.2",
+      "question": "A customer contacts your support agent and says: 'I know you can probably handle this, but I'd really prefer to speak with a human agent.' The issue is a straightforward return request that the agent can resolve in 30 seconds. What should the agent do?",
+      "options": [
+        "A) Immediately honor the customer's request and escalate to a human agent without attempting to resolve the issue.",
+        "B) Acknowledge the preference but proceed to resolve the issue since it's straightforward, explaining the quick resolution.",
+        "C) Ask the customer to confirm their preference for a human before escalating, to reduce unnecessary escalations.",
+        "D) Offer to resolve the issue first, and if the customer is satisfied, avoid the escalation overhead."
+      ],
+      "correct_index": 0,
+      "explanation": "When a customer explicitly requests a human agent, the system must honor that request immediately without first attempting investigation or resolution. The customer's explicit preference takes priority over operational efficiency. Option B ignores an explicit customer request. Option C adds friction to a clear customer preference. Option D similarly attempts to avoid escalation against the customer's stated wishes — all of these undermine customer trust."
+    },
+    {
+      "id": 38,
+      "scenario_id": 3,
+      "domain": 5,
+      "task_statement": "5.6",
+      "question": "Two credible research sources report different statistics on the same metric: one says 'AI adoption in the creative sector is 34%' and another says '52%'. Both were published by reputable organizations. How should the synthesis subagent handle this?",
+      "options": [
+        "A) Present both statistics with their source attributions, annotating the conflict rather than arbitrarily selecting one value.",
+        "B) Use the more recent statistic and discard the older one.",
+        "C) Average the two statistics (43%) and present that as the finding.",
+        "D) Use the higher statistic as it likely reflects more current adoption trends."
+      ],
+      "correct_index": 0,
+      "explanation": "Conflicting statistics from credible sources should be preserved with their full source attribution and the conflict explicitly annotated. This lets the final reader understand the uncertainty rather than receiving a falsely confident single value. The conflict may be explained by different definitions, populations, or timeframes — context the synthesis agent may not have. Selecting one (B, D), averaging (C), or discarding any value removes information and creates false certainty."
+    },
+    {
+      "id": 39,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.5",
+      "question": "A developer asks Claude to implement a caching layer. Claude produces an implementation, but it doesn't handle cache invalidation in the way the team requires. After 3 rounds of text feedback, the implementation still doesn't match expectations. What technique would most effectively communicate the requirements?",
+      "options": [
+        "A) Provide 2-3 concrete input/output examples showing exactly what data should and shouldn't be cached, and what invalidation triggers should do.",
+        "B) Write a more comprehensive natural language description of the caching requirements.",
+        "C) Ask Claude to explain its understanding of the caching requirements before implementing.",
+        "D) Start a new session with a different system prompt that emphasizes caching best practices."
+      ],
+      "correct_index": 0,
+      "explanation": "Concrete input/output examples are the most effective technique when natural language descriptions produce inconsistent results after multiple iterations. Examples show exactly what the transformation should be, eliminating ambiguity. After 3 rounds of failed text feedback (B), more text descriptions won't solve the problem. Option C (interview pattern) is valuable before implementation, not after repeated failures. Starting fresh (D) doesn't address the communication gap."
+    },
+    {
+      "id": 40,
+      "scenario_id": 5,
+      "domain": 4,
+      "task_statement": "4.1",
+      "question": "Your PR review system is generating too many false positives for 'style issues' — things like variable naming that don't affect functionality. The true bugs and security issues get buried. What's the most effective fix?",
+      "options": [
+        "A) Define explicit criteria specifying which categories to report (bugs, security vulnerabilities, logic errors) and which to skip (style, naming, formatting).",
+        "B) Add 'only flag critical issues' to the prompt and tune the confidence threshold.",
+        "C) Implement a post-filter that removes findings tagged as 'style' by a second model pass.",
+        "D) Reduce the review scope to only changed lines rather than full files."
+      ],
+      "correct_index": 0,
+      "explanation": "Explicit categorical criteria — specifying exactly what to report vs. skip — is more effective than vague confidence-based filtering. 'Only flag critical issues' (B) is vague and doesn't prevent the model from flagging style issues it considers important. A post-filter (C) adds infrastructure and latency. Reducing scope (D) changes what gets reviewed but doesn't fix the false positive classification problem."
+    },
+    {
+      "id": 41,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.4",
+      "question": "Your extraction pipeline fails validation on 15% of invoices because extracted dates are in inconsistent formats (some MM/DD/YYYY, others YYYY-MM-DD, others 'Jan 15, 2024'). Retries produce the same variety. What's the most effective fix?",
+      "options": [
+        "A) Add format normalization rules directly in the prompt alongside the strict output schema, specifying the exact target format for all dates.",
+        "B) Add retry logic that includes the validation error message, instructing the model to fix the date format.",
+        "C) Add a post-processing step that normalizes dates after extraction using a date parsing library.",
+        "D) Make the date field a free-text string in the schema and normalize downstream."
+      ],
+      "correct_index": 0,
+      "explanation": "Format normalization rules in the prompt alongside the strict output schema directly prevent the inconsistency at generation time. This is more efficient than retrying (B) — retries are effective for structural errors but the model may revert to varied formats without explicit normalization instructions. Post-processing (C) works but adds a separate processing layer for what can be solved in the prompt. Option D relaxes constraints unnecessarily."
+    },
+    {
+      "id": 42,
+      "scenario_id": 4,
+      "domain": 1,
+      "task_statement": "1.6",
+      "question": "Your code review pipeline analyzes a large PR with 30 files. When all files are reviewed together, the model produces contradictory findings — flagging a pattern as problematic in one file but approving the same pattern in another. What decomposition strategy addresses this?",
+      "options": [
+        "A) Split into per-file local analysis passes for individual file issues, plus a separate cross-file integration pass to ensure consistency.",
+        "B) Sort files by importance and only review the 10 most critical files.",
+        "C) Use a higher token limit model to process all 30 files in a single pass.",
+        "D) Have the developer pre-annotate which files contain the most important changes."
+      ],
+      "correct_index": 0,
+      "explanation": "Prompt chaining with per-file local analysis passes plus a cross-file integration pass prevents attention dilution. Each file gets focused analysis, and the integration pass specifically looks for consistency and cross-file data flow issues. This pattern is recommended for predictable multi-aspect reviews. Limiting files (B) ignores part of the PR. A larger context window (C) doesn't solve the attention quality issue. Developer pre-annotation (D) adds process overhead."
+    },
+    {
+      "id": 43,
+      "scenario_id": 1,
+      "domain": 2,
+      "task_statement": "2.3",
+      "question": "Your multi-agent customer support system has a synthesis agent that has access to 18 tools including web search, database queries, email sending, refund processing, and calendar scheduling. The synthesis agent frequently calls web search tools when it should be synthesizing information already retrieved. What's the correct fix?",
+      "options": [
+        "A) Restrict the synthesis agent's tool access to only the tools needed for synthesis, preventing cross-specialization misuse.",
+        "B) Add a system prompt instruction: 'Only use web search tools as a last resort, after attempting to synthesize existing information.'",
+        "C) Implement usage monitoring and alert when the synthesis agent calls web search more than twice per session.",
+        "D) Rename the web search tool to make it clearer that it's intended for the search subagent, not synthesis."
+      ],
+      "correct_index": 0,
+      "explanation": "Giving an agent access to too many tools (18 instead of 4-5) degrades tool selection reliability by increasing decision complexity. Agents with tools outside their specialization tend to misuse them. The correct approach is scoped tool access — giving the synthesis agent only the tools needed for synthesis. Prompt instructions (B) are probabilistic. Monitoring (C) detects the problem but doesn't fix it. Renaming (D) helps slightly but doesn't restrict access."
+    },
+    {
+      "id": 44,
+      "scenario_id": 3,
+      "domain": 2,
+      "task_statement": "2.4",
+      "question": "Your team has a custom MCP server that provides deep integration with your internal issue tracker. You also want to use the community-maintained Jira MCP server for standard Jira operations. What's the recommended configuration approach?",
+      "options": [
+        "A) Use the community Jira MCP server for standard Jira operations and reserve your custom server for team-specific internal workflows.",
+        "B) Build a custom MCP server that wraps both Jira and your internal tracker in a unified interface.",
+        "C) Configure both servers in .mcp.json and write a routing tool that decides which server to call.",
+        "D) Use only your custom server and re-implement the standard Jira operations yourself."
+      ],
+      "correct_index": 0,
+      "explanation": "The recommended pattern is to use existing community MCP servers for standard integrations (like Jira) and reserve custom implementations for team-specific workflows that aren't covered by existing servers. Tools from all configured MCP servers are available simultaneously, so there's no need to choose one over the other — use both as appropriate. Building a custom wrapper (B) or routing layer (C) duplicates effort. Re-implementing standard Jira operations (D) is unnecessary work."
+    },
+    {
+      "id": 45,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.5",
+      "question": "You're processing 10,000 documents nightly for a weekly audit report. The report is reviewed every Monday morning. What's the most cost-effective and reliable processing strategy?",
+      "options": [
+        "A) Use the Message Batches API with submissions starting Sunday evening, leveraging 50% cost savings for this latency-tolerant workload.",
+        "B) Use the synchronous API with parallel requests to process all 10,000 documents as fast as possible.",
+        "C) Use the Message Batches API but implement a fallback to synchronous API if batch processing isn't complete by Sunday midnight.",
+        "D) Process documents in real-time as they arrive throughout the week to distribute the load."
+      ],
+      "correct_index": 0,
+      "explanation": "The Message Batches API is ideal for non-blocking, latency-tolerant workloads like nightly batch jobs — it offers 50% cost savings with up to 24-hour processing windows. A Monday morning deadline with Sunday evening submission provides adequate buffer. Synchronous API (B) would cost twice as much for the same work. The fallback (C) adds unnecessary complexity when the timeline is well within the 24-hour window. Real-time processing (D) doesn't reduce costs and adds operational complexity."
+    },
+    {
+      "id": 46,
+      "scenario_id": 1,
+      "domain": 1,
+      "task_statement": "1.2",
+      "question": "In your multi-agent customer support system, you notice that when one subagent fails, its error messages sometimes reach other subagents directly, causing confusion in their processing. What architectural pattern should you enforce?",
+      "options": [
+        "A) Route all subagent communication through the coordinator — no direct subagent-to-subagent communication.",
+        "B) Implement a shared message bus that all subagents subscribe to for broadcasting results and errors.",
+        "C) Allow subagents to communicate directly but implement a standardized message format.",
+        "D) Use a peer-to-peer mesh architecture where each subagent can query any other subagent directly."
+      ],
+      "correct_index": 0,
+      "explanation": "Hub-and-spoke architecture requires routing all subagent communication through the coordinator. This provides observability, consistent error handling, and controlled information flow. Direct subagent communication (B, C, D) bypasses the coordinator's ability to manage errors, aggregate results, and maintain system coherence. The coordinator's role is precisely to manage all inter-subagent communication — this is a fundamental principle of multi-agent architecture in the Agent SDK."
+    },
+    {
+      "id": 47,
+      "scenario_id": 4,
+      "domain": 2,
+      "task_statement": "2.4",
+      "question": "You add a powerful code search MCP server to your developer productivity tool, but the agent keeps using the built-in Grep tool instead. The MCP server can search across multiple repositories, understand semantic meaning, and filter by author or date. How do you fix the tool selection?",
+      "options": [
+        "A) Enhance the MCP server's tool description to explain its superior capabilities and outputs in detail, making it clearly more capable than Grep for cross-repo semantic search.",
+        "B) Remove the Grep tool from the agent's available tools to force it to use the MCP server.",
+        "C) Add a system prompt instruction: 'Always prefer MCP tools over built-in tools.'",
+        "D) Rename the MCP tool to 'BetterGrep' to make the comparison to the built-in Grep explicit."
+      ],
+      "correct_index": 0,
+      "explanation": "Tool descriptions are the primary mechanism for tool selection. Enhancing the MCP tool's description to explain its specific capabilities (cross-repo, semantic search, author/date filters) prevents the agent from defaulting to the familiar built-in Grep. Option B removes functionality unnecessarily. Option C is too broad and might cause the agent to prefer inappropriate MCP tools in other contexts. Renaming (D) is a superficial fix that doesn't communicate the actual capability difference."
+    },
+    {
+      "id": 48,
+      "scenario_id": 5,
+      "domain": 4,
+      "task_statement": "4.6",
+      "question": "Your code generation pipeline generates code and then reviews it in the same session. Despite review instructions, subtle logical bugs make it through. An independent code reviewer catches these bugs that the generator-reviewer misses. What architectural change would most improve review effectiveness?",
+      "options": [
+        "A) Use a second independent Claude instance to review generated code, without providing it the generator's reasoning context.",
+        "B) Add 'review your own code critically' to the generation prompt so the model reviews as it generates.",
+        "C) Increase the review prompt's detail and specificity to catch more edge cases.",
+        "D) Use extended thinking mode to give the reviewer model more reasoning capacity."
+      ],
+      "correct_index": 0,
+      "explanation": "A model retains reasoning context from generation, making it less likely to question its own decisions in the same session — it has already committed to design choices. Independent review instances without prior reasoning context are more effective at catching subtle issues. Option B embeds review into generation, making the bias problem worse. More detailed prompts (C) improve what to look for but don't address the self-review bias. Extended thinking (D) doesn't solve the context bias problem."
+    },
+    {
+      "id": 49,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.5",
+      "question": "A developer is implementing a feature in an unfamiliar domain (distributed consensus algorithms). Before starting implementation, what technique should they use to surface design considerations they might not anticipate?",
+      "options": [
+        "A) Use the interview pattern — ask Claude to pose clarifying questions about the implementation before writing any code.",
+        "B) Ask Claude to start implementing immediately so design issues reveal themselves during development.",
+        "C) Research the domain independently first, then provide complete requirements before asking Claude to implement.",
+        "D) Ask Claude to list all possible implementation approaches so you can pick the best one."
+      ],
+      "correct_index": 0,
+      "explanation": "The interview pattern — having Claude ask clarifying questions before implementing — surfaces considerations the developer may not have anticipated, especially in unfamiliar domains. It's particularly valuable for identifying failure modes, consistency requirements, and performance constraints that aren't obvious upfront. Immediate implementation (B) risks costly rework. Independent research first (C) is slower and may miss Claude's domain knowledge. Listing approaches (D) generates options but doesn't surface the specific constraints of your use case."
+    },
+    {
+      "id": 50,
+      "scenario_id": 6,
+      "domain": 5,
+      "task_statement": "5.1",
+      "question": "Your extraction pipeline for research papers produces verbose tool outputs with 40+ fields per document, but downstream processing only uses 5 fields. The growing context from accumulated tool results is degrading extraction quality on later documents. What should you do?",
+      "options": [
+        "A) Trim verbose tool outputs to only the 5 relevant fields before they accumulate in context.",
+        "B) Increase the context window budget to accommodate more tool results.",
+        "C) Process documents in smaller batches of 5 to reset context between batches.",
+        "D) Compress old tool results with a separate summarization step before each new extraction."
+      ],
+      "correct_index": 0,
+      "explanation": "Tool results accumulate in context and consume tokens disproportionately to their relevance. Trimming verbose tool outputs to only relevant fields before they accumulate prevents context degradation without losing needed information. Simply increasing the context budget (B) treats the symptom, not the cause — excessive irrelevant data continues to degrade quality. Smaller batches (C) lose the efficiency of longer runs. Summarization (D) adds latency and may lose details."
+    },
+    {
+      "id": 51,
+      "scenario_id": 3,
+      "domain": 1,
+      "task_statement": "1.2",
+      "question": "Your coordinator agent always routes every query through all four subagents (web search → document analysis → synthesis → report generation), even for simple factual questions that only need one or two steps. What design principle is being violated?",
+      "options": [
+        "A) The coordinator should analyze query requirements and dynamically select which subagents to invoke rather than always routing through the full pipeline.",
+        "B) The pipeline order should be shuffled randomly to prevent over-reliance on any single ordering.",
+        "C) All four subagents should be invoked in parallel rather than sequentially to reduce latency.",
+        "D) The coordinator should delegate the routing decision to a specialized routing subagent."
+      ],
+      "correct_index": 0,
+      "explanation": "The coordinator's role includes dynamic task decomposition — analyzing query requirements and selecting only the subagents needed. Routing every query through the full pipeline wastes compute and adds unnecessary latency for simple queries. The coordinator should reason about what's actually required and invoke only the relevant subagents. Options B and D don't address the core issue. Option C improves latency but doesn't solve the unnecessary invocation problem."
+    },
+    {
+      "id": 52,
+      "scenario_id": 1,
+      "domain": 5,
+      "task_statement": "5.2",
+      "question": "Your search tool returns 3 customers named 'John Smith' with similar email domains. The agent selects the first result based on 'most recent account creation' heuristic and proceeds with the wrong customer's account. What should the agent do instead?",
+      "options": [
+        "A) Ask the customer for additional identifying information (e.g., zip code, last 4 digits of payment method) to disambiguate between the matches.",
+        "B) Select the account with the most recent activity as it's most likely the active customer.",
+        "C) Present all three accounts to the customer and ask them to select their own.",
+        "D) Escalate to a human agent immediately since the search returned ambiguous results."
+      ],
+      "correct_index": 0,
+      "explanation": "Multiple customer matches require clarification by requesting additional identifiers — not heuristic selection. The agent should ask for disambiguating information (zip code, last 4 digits) rather than guessing. Heuristic selection (B) is the anti-pattern specifically called out in the guide as causing misidentification. Showing all accounts (C) exposes PII unnecessarily. Immediate escalation (D) is over-escalation for a situation the agent can handle with additional clarification."
+    },
+    {
+      "id": 53,
+      "scenario_id": 4,
+      "domain": 1,
+      "task_statement": "1.7",
+      "question": "You're exploring two competing approaches for refactoring a payment module: one that uses event sourcing and one that uses a traditional state machine. You want to investigate both approaches in depth from the same starting analysis. What's the best session management strategy?",
+      "options": [
+        "A) Use fork_session to create two independent branches from the shared analysis baseline, exploring each approach without contaminating the other.",
+        "B) Run two completely separate investigation sessions from scratch for each approach.",
+        "C) Use --resume to continue the same session and explore both approaches sequentially.",
+        "D) Investigate both approaches in the same session and ask Claude to compare them at the end."
+      ],
+      "correct_index": 0,
+      "explanation": "fork_session is designed exactly for this scenario: creating independent branches from a shared analysis baseline to explore divergent approaches. Each fork starts from the same codebase understanding without one approach's exploration contaminating the other's. Separate sessions from scratch (B) repeat the initial analysis work. Sequential exploration in the same session (C) means later approaches have context from earlier ones. Exploring both in the same session (D) creates context pollution between approaches."
+    },
+    {
+      "id": 54,
+      "scenario_id": 6,
+      "domain": 4,
+      "task_statement": "4.5",
+      "question": "You need to build a system that processes invoices with the Message Batches API. Some invoices are very large and exceed the context limit. How should you handle these failures?",
+      "options": [
+        "A) Identify failed requests by their custom_id, chunk the oversized documents, and resubmit only the failed documents with modifications.",
+        "B) Set a conservative page limit for all invoices upfront to prevent any from exceeding the context limit.",
+        "C) Use the synchronous API for all documents to get immediate error feedback and retry in real-time.",
+        "D) Discard oversized invoices and flag them for manual review rather than attempting extraction."
+      ],
+      "correct_index": 0,
+      "explanation": "The custom_id field in the Batches API allows precise identification of failed requests. The correct pattern is to identify failures by custom_id, apply appropriate modifications (chunking for oversized documents), and resubmit only failed documents. A blanket page limit (B) wastes capacity on documents that could be processed whole. Synchronous API for all (C) eliminates the 50% cost savings. Discarding (D) creates data loss rather than solving the problem."
+    },
+    {
+      "id": 55,
+      "scenario_id": 2,
+      "domain": 3,
+      "task_statement": "3.4",
+      "question": "A developer needs to fix a single bug where a date validation function returns true for February 30th. The stack trace clearly points to one function in one file. Which Claude Code mode should they use?",
+      "options": [
+        "A) Direct execution — the change is well-scoped, single-file, with a clear stack trace.",
+        "B) Plan mode — to explore whether fixing this bug might have side effects in other files.",
+        "C) Plan mode — to verify the fix approach before committing to any changes.",
+        "D) The Explore subagent — to investigate all date validation logic across the codebase first."
+      ],
+      "correct_index": 0,
+      "explanation": "Direct execution is appropriate for simple, well-scoped changes with clear requirements — exactly what a single-function date validation fix represents. Plan mode (B, C) provides value for complex tasks with multiple valid approaches or architectural implications. The overhead of planning isn't justified when the problem is precisely identified and the solution is straightforward. The Explore subagent (D) is for verbose discovery phases, not targeted single-file fixes."
+    },
+    {
+      "id": 56,
+      "scenario_id": 3,
+      "domain": 5,
+      "task_statement": "5.6",
+      "question": "Two research papers report the same metric with different values: one is from 2019 and one from 2023. The synthesis agent presents them as contradictory findings. What structured output requirement would prevent this misinterpretation?",
+      "options": [
+        "A) Require subagents to include publication dates in their structured outputs so temporal differences can be correctly interpreted as trend data rather than contradictions.",
+        "B) Instruct the synthesis agent to use only the most recent source when values conflict.",
+        "C) Average the two values and note that data varies by time period.",
+        "D) Treat any disagreement between sources as contradictory and flag for human review."
+      ],
+      "correct_index": 0,
+      "explanation": "Requiring publication/collection dates in structured subagent outputs enables correct temporal interpretation — a 2019 value and a 2023 value for the same metric represent a trend, not a contradiction. Without dates, the synthesis agent lacks the context to distinguish temporal variation from genuine disagreement. Option B discards valid historical data. Option C loses the temporal signal by averaging. Option D creates unnecessary human review burden for what is actually explainable data."
+    },
+    {
+      "id": 57,
+      "scenario_id": 4,
+      "domain": 2,
+      "task_statement": "2.1",
+      "question": "Your agent has two tools: analyze_content (description: 'Analyzes content') and analyze_document (description: 'Analyzes documents'). The agent misroutes requests inconsistently — sometimes using the wrong tool. What's the root cause?",
+      "options": [
+        "A) Both tools have near-identical minimal descriptions that don't differentiate their purpose, expected inputs, or when to use one versus the other.",
+        "B) The tools have similar names that confuse the model's pattern matching.",
+        "C) The agent needs more few-shot examples showing correct tool routing in the system prompt.",
+        "D) The tools should be consolidated into a single analyze tool to eliminate the ambiguity."
+      ],
+      "correct_index": 0,
+      "explanation": "Minimal, near-identical descriptions are the primary cause of tool misrouting. Tool descriptions are the main mechanism LLMs use for selection — when descriptions don't differentiate purpose, inputs, and boundaries, the model lacks context to choose correctly. Similar names (B) are a contributing factor but descriptions are primary. Few-shot examples (C) add overhead without fixing the root cause. Consolidation (D) is a drastic architectural change when improving descriptions solves the problem directly."
+    },
+    {
+      "id": 58,
+      "scenario_id": 1,
+      "domain": 2,
+      "task_statement": "2.2",
+      "question": "Your process_refund MCP tool returns 'Error: Operation failed' for all failure types. When a customer is ineligible for a refund due to policy (purchased over 90 days ago), the agent retries the refund 3 times before giving up, wasting API calls. What specific error response pattern would prevent this?",
+      "options": [
+        "A) Return isRetryable: false with errorCategory: 'business' and a customer-friendly explanation so the agent knows not to retry and can communicate appropriately.",
+        "B) Return HTTP 422 (Unprocessable Entity) to indicate a business rule violation.",
+        "C) Return a detailed internal error message explaining the 90-day policy for the agent to relay.",
+        "D) Return isRetryable: true with a high retry count to allow the agent to determine eligibility through repeated attempts."
+      ],
+      "correct_index": 0,
+      "explanation": "Returning isRetryable: false prevents wasted retry attempts on errors that will never succeed. errorCategory: 'business' signals this is a policy violation, not a transient issue. A customer-friendly explanation allows the agent to communicate the reason appropriately. HTTP status codes (B) are not part of the MCP tool result format. Internal error messages (C) expose implementation details without providing the structured metadata the agent needs. Option D is the anti-pattern causing the current problem."
+    },
+    {
+      "id": 59,
+      "scenario_id": 5,
+      "domain": 4,
+      "task_statement": "4.2",
+      "question": "Your code review system produces well-structured output for common issues but formats rare edge cases inconsistently — sometimes missing the 'suggested fix' field, sometimes using different severity labels. What's the most targeted fix?",
+      "options": [
+        "A) Add few-shot examples specifically demonstrating correct handling of edge cases, showing the exact output format including suggested_fix and severity for each.",
+        "B) Add a section to the system prompt listing all possible edge case types and how to handle them.",
+        "C) Post-process the output to normalize severity labels and add default values for missing fields.",
+        "D) Remove the suggested_fix field to simplify the output schema and reduce inconsistency."
+      ],
+      "correct_index": 0,
+      "explanation": "Few-shot examples that specifically demonstrate edge case handling are the most effective technique when rare patterns produce inconsistent output. They show the model exactly what format to use for each case, including which fields are required. Listing edge cases in prose (B) is the approach that produces the inconsistency in the first place. Post-processing (C) treats symptoms rather than causes. Removing fields (D) reduces functionality to solve a formatting problem."
+    },
+    {
+      "id": 60,
+      "scenario_id": 3,
+      "domain": 1,
+      "task_statement": "1.5",
+      "question": "Your research pipeline's document analysis subagent returns dates as Unix timestamps, ISO 8601 strings, and 'Month DD, YYYY' formats depending on the source document type. The synthesis agent produces errors when trying to compare and sort findings chronologically. What Agent SDK pattern addresses this?",
+      "options": [
+        "A) Implement a PostToolUse hook to normalize all date formats to ISO 8601 before the synthesis agent processes them.",
+        "B) Instruct the synthesis agent in its system prompt to handle all three date formats when sorting.",
+        "C) Add format normalization logic inside each subagent before it returns results.",
+        "D) Use a separate normalization subagent that transforms all subagent outputs before they reach synthesis."
+      ],
+      "correct_index": 0,
+      "explanation": "PostToolUse hooks are designed exactly for this pattern — intercepting tool results for transformation before the model processes them. Normalizing heterogeneous data formats (Unix timestamps, ISO 8601, date strings) at the hook level ensures the synthesis agent always receives consistently formatted data without needing to handle multiple formats. Instructing the synthesis agent to handle all formats (B) adds complexity to its reasoning. Per-subagent normalization (C) duplicates logic. A normalization subagent (D) adds unnecessary architecture overhead."
+    }
+  ]
+}

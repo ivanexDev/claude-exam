@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Certified Architect – Exam Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HEADER (shown during exam) -->
+<div id="header" style="display:none">
+  <span id="header-title">Claude Certified Architect – Foundations</span>
+  <div id="timer">120:00</div>
+  <span id="progress-info">Question 1 of 0</span>
+</div>
+
+<!-- thin progress bar under header (mobile) -->
+<div id="progress-bar-track">
+  <div id="progress-bar-fill"></div>
+</div>
+
+<!-- ── START SCREEN ── -->
+<div id="start-screen" class="screen active">
+  <div class="start-logo">🏗️</div>
+  <h1>Claude Certified Architect</h1>
+  <p class="subtitle">Foundations Certification — Exam Simulator</p>
+
+  <div class="exam-meta">
+    <div class="meta-item">
+      <div class="meta-value">60</div>
+      <div class="meta-label">Questions</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-value">120</div>
+      <div class="meta-label">Minutes</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-value">720</div>
+      <div class="meta-label">Min. score</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-value">4/6</div>
+      <div class="meta-label">Scenarios</div>
+    </div>
+  </div>
+
+  <div class="domain-list">
+    <h3>Exam domains</h3>
+    <div class="domain-item">
+      <div class="domain-dot" style="background:var(--d1)"></div>
+      <span>D1: Agentic Architecture & Orchestration</span>
+      <span class="domain-weight">27%</span>
+    </div>
+    <div class="domain-item">
+      <div class="domain-dot" style="background:var(--d2)"></div>
+      <span>D2: Tool Design & MCP Integration</span>
+      <span class="domain-weight">18%</span>
+    </div>
+    <div class="domain-item">
+      <div class="domain-dot" style="background:var(--d3)"></div>
+      <span>D3: Claude Code Configuration & Workflows</span>
+      <span class="domain-weight">20%</span>
+    </div>
+    <div class="domain-item">
+      <div class="domain-dot" style="background:var(--d4)"></div>
+      <span>D4: Prompt Engineering & Structured Output</span>
+      <span class="domain-weight">20%</span>
+    </div>
+    <div class="domain-item">
+      <div class="domain-dot" style="background:var(--d5)"></div>
+      <span>D5: Context Management & Reliability</span>
+      <span class="domain-weight">15%</span>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" id="start-btn">
+    ▶ Start Exam
+  </button>
+</div>
+
+<!-- ── EXAM SCREEN ── -->
+<div id="exam-screen" class="screen">
+
+  <!-- Main question area -->
+  <div id="question-card">
+    <div class="question-meta" id="question-meta"></div>
+    <div class="question-text" id="question-text"></div>
+    <ul class="options-list" id="options-list"></ul>
+    <div class="explanation" id="explanation"></div>
+    <div class="question-actions">
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" id="prev-btn">← Previous</button>
+        <button class="btn btn-secondary" id="next-btn">Next →</button>
+      </div>
+      <button class="btn btn-outline btn-flag" id="flag-btn">⚑ Flag</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="sidebar-card">
+      <h3>Question map</h3>
+      <div id="question-map"></div>
+      <div class="map-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:rgba(34,197,94,0.3);border:1px solid var(--success)"></div>
+          Answered
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:rgba(245,158,11,0.3);border:1px solid var(--warning)"></div>
+          Flagged for review
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--surface2);border:1px solid var(--border)"></div>
+          Unanswered
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h3>Active scenarios</h3>
+      <div id="active-scenarios" style="font-size:13px;color:var(--text-muted);display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <button class="btn btn-primary" id="submit-btn">Submit exam</button>
+  </div>
+</div>
+
+<!-- ── MOBILE BOTTOM NAV ── -->
+<div id="mobile-nav">
+  <button class="btn btn-secondary" id="mobile-prev-btn">← Prev</button>
+  <button id="mobile-flag-btn">⚑</button>
+  <button id="mobile-map-btn">⊞</button>
+  <button class="btn btn-secondary" id="mobile-next-btn">Next →</button>
+</div>
+
+<!-- ── MAP DRAWER (mobile) ── -->
+<div id="map-drawer">
+  <div id="map-drawer-overlay"></div>
+  <div id="map-drawer-panel">
+    <div id="map-drawer-handle"></div>
+    <div id="map-drawer-title">Question Map</div>
+    <div id="drawer-question-map"></div>
+    <div class="map-legend" style="margin-bottom:16px">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:rgba(34,197,94,0.3);border:1px solid var(--success)"></div>
+        Answered
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:rgba(245,158,11,0.3);border:1px solid var(--warning)"></div>
+        Flagged for review
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--surface2);border:1px solid var(--border)"></div>
+        Unanswered
+      </div>
+    </div>
+    <button class="btn btn-primary" id="drawer-submit-btn">Submit exam</button>
+  </div>
+</div>
+
+<!-- ── RESULTS SCREEN ── -->
+<div id="results-screen" class="screen">
+  <div class="results-header">
+    <div class="score-circle" id="score-circle">
+      <div class="score-number" id="score-number">0</div>
+      <div class="score-label">/ 1000</div>
+    </div>
+    <div class="pass-badge" id="pass-badge">—</div>
+    <p class="results-sub" id="results-sub"></p>
+  </div>
+
+  <div class="results-actions">
+    <button class="btn btn-secondary" id="retry-btn">↺ Try again</button>
+    <button class="btn btn-outline" id="review-toggle-btn">Expand all answers</button>
+  </div>
+
+  <div class="domain-breakdown">
+    <h2>Performance by domain</h2>
+    <div id="domain-breakdown-content"></div>
+  </div>
+
+  <div class="review-section">
+    <h2>Question review</h2>
+    <div id="review-list"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let allData = null;
+let examQuestions = [];
+let currentIndex = 0;
+let answers = {};
+let flagged = {};
+let timerInterval = null;
+let secondsLeft = 120 * 60;
+let examStarted = false;
+
+const DOMAIN_NAMES = {
+  1: 'D1: Agentic Architecture',
+  2: 'D2: Tool Design & MCP',
+  3: 'D3: Claude Code',
+  4: 'D4: Prompt Engineering',
+  5: 'D5: Context Management'
+};
+
+const DOMAIN_COLORS = {
+  1: 'var(--d1)', 2: 'var(--d2)', 3: 'var(--d3)', 4: 'var(--d4)', 5: 'var(--d5)'
+};
+
+// ─────────────────────────────────────────
+// LOAD DATA
+// ─────────────────────────────────────────
+async function loadData() {
+  const res = await fetch('questions.json');
+  allData = await res.json();
+}
+
+// ─────────────────────────────────────────
+// SHUFFLE
+// ─────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─────────────────────────────────────────
+// BUILD EXAM
+// ─────────────────────────────────────────
+function buildExam() {
+  examQuestions = shuffle(allData.questions);
+  answers = {};
+  flagged = {};
+  currentIndex = 0;
+
+  const scenarioIds = shuffle(allData.scenarios.map(s => s.id)).slice(0, 4);
+  const container = document.getElementById('active-scenarios');
+  container.innerHTML = '';
+  scenarioIds.forEach(id => {
+    const s = allData.scenarios.find(x => x.id === id);
+    const el = document.createElement('div');
+    el.textContent = `${id}. ${s.name}`;
+    container.appendChild(el);
+  });
+
+  buildQuestionMap();
+}
+
+// ─────────────────────────────────────────
+// TIMER
+// ─────────────────────────────────────────
+function startTimer() {
+  secondsLeft = 120 * 60;
+  renderTimer();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    renderTimer();
+    if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function renderTimer() {
+  const m = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
+  const s = (secondsLeft % 60).toString().padStart(2, '0');
+  const el = document.getElementById('timer');
+  el.textContent = `${m}:${s}`;
+  el.className = '';
+  if (secondsLeft < 600) el.classList.add('danger');
+  else if (secondsLeft < 1800) el.classList.add('warning');
+}
+
+// ─────────────────────────────────────────
+// RENDER QUESTION
+// ─────────────────────────────────────────
+function renderQuestion(index) {
+  currentIndex = index;
+  const q = examQuestions[index];
+  const scenario = allData.scenarios.find(s => s.id === q.scenario_id);
+
+  document.getElementById('question-meta').innerHTML = `
+    <span class="badge badge-d${q.domain}">${DOMAIN_NAMES[q.domain]}</span>
+    <span class="badge badge-scenario">Scenario ${q.scenario_id}: ${scenario.name}</span>
+    <span class="badge badge-scenario">TS ${q.task_statement}</span>
+  `;
+
+  document.getElementById('question-text').textContent = q.question;
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const li = document.createElement('li');
+    li.className = 'option-item';
+    if (answers[q.id] === i) li.classList.add('selected');
+    li.innerHTML = `
+      <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+      <span>${opt.replace(/^[A-D]\) /, '')}</span>
+    `;
+    li.addEventListener('click', () => selectOption(q.id, i));
+    list.appendChild(li);
+  });
+
+  const expEl = document.getElementById('explanation');
+  expEl.className = 'explanation';
+  expEl.innerHTML = `<strong>Explanation:</strong> ${q.explanation}`;
+
+  const flagBtn = document.getElementById('flag-btn');
+  flagBtn.className = 'btn btn-outline btn-flag' + (flagged[q.id] ? ' flagged' : '');
+  flagBtn.textContent = flagged[q.id] ? '⚑ Flagged' : '⚑ Flag';
+
+  document.getElementById('prev-btn').disabled = index === 0;
+  document.getElementById('next-btn').disabled = index === examQuestions.length - 1;
+  document.getElementById('mobile-prev-btn').disabled = index === 0;
+  document.getElementById('mobile-next-btn').disabled = index === examQuestions.length - 1;
+
+  const mobileFlag = document.getElementById('mobile-flag-btn');
+  mobileFlag.classList.toggle('flagged', !!flagged[q.id]);
+
+  document.getElementById('progress-info').textContent =
+    `Question ${index + 1} of ${examQuestions.length}`;
+
+  updateMapHighlight();
+  updateProgressBar();
+}
+
+function selectOption(questionId, optionIndex) {
+  answers[questionId] = optionIndex;
+  const items = document.querySelectorAll('.option-item');
+  items.forEach((el, i) => el.classList.toggle('selected', i === optionIndex));
+  buildQuestionMap();
+  updateMapHighlight();
+  updateProgressBar();
+}
+
+// ─────────────────────────────────────────
+// QUESTION MAP
+// ─────────────────────────────────────────
+function buildQuestionMap() {
+  const map = document.getElementById('question-map');
+  map.innerHTML = '';
+  examQuestions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'map-item';
+    div.textContent = i + 1;
+    if (answers[q.id] !== undefined) div.classList.add('answered');
+    if (flagged[q.id]) { div.classList.remove('answered'); div.classList.add('flagged'); }
+    if (i === currentIndex) div.classList.add('current');
+    div.addEventListener('click', () => renderQuestion(i));
+    map.appendChild(div);
+  });
+}
+
+function updateMapHighlight() {
+  document.querySelectorAll('.map-item').forEach((el, i) =>
+    el.classList.toggle('current', i === currentIndex)
+  );
+}
+
+// ─────────────────────────────────────────
+// SUBMIT
+// ─────────────────────────────────────────
+function submitExam() {
+  clearInterval(timerInterval);
+
+  let correct = 0;
+  const domainStats = {};
+  for (let d = 1; d <= 5; d++) domainStats[d] = { correct: 0, total: 0 };
+
+  examQuestions.forEach(q => {
+    domainStats[q.domain].total++;
+    if (answers[q.id] === q.correct_index) {
+      correct++;
+      domainStats[q.domain].correct++;
+    }
+  });
+
+  const rawPct = correct / examQuestions.length;
+  const scaledScore = Math.round(100 + rawPct * 900);
+  const passed = scaledScore >= 720;
+
+  showResults(scaledScore, passed, correct, examQuestions.length, domainStats);
+}
+
+// ─────────────────────────────────────────
+// RESULTS
+// ─────────────────────────────────────────
+function showResults(score, passed, correct, total, domainStats) {
+  showScreen('results-screen');
+  document.getElementById('header').style.display = 'none';
+
+  document.getElementById('score-circle').className = 'score-circle ' + (passed ? 'pass' : 'fail');
+  document.getElementById('score-number').textContent = score;
+
+  const badge = document.getElementById('pass-badge');
+  badge.className = 'pass-badge ' + (passed ? 'pass' : 'fail');
+  badge.textContent = passed ? '✓ PASS' : '✗ FAIL';
+
+  document.getElementById('results-sub').textContent =
+    `${correct} of ${total} correct (${Math.round(correct / total * 100)}%) — Passing score: 720`;
+
+  const breakdown = document.getElementById('domain-breakdown-content');
+  breakdown.innerHTML = '';
+  for (let d = 1; d <= 5; d++) {
+    const s = domainStats[d];
+    if (s.total === 0) continue;
+    const pct = Math.round(s.correct / s.total * 100);
+    const color = DOMAIN_COLORS[d];
+    breakdown.innerHTML += `
+      <div class="domain-row">
+        <div class="domain-row-header">
+          <span style="color:${color};font-weight:600">${DOMAIN_NAMES[d]}</span>
+          <span style="color:var(--text-muted)">${s.correct}/${s.total} (${pct}%)</span>
+        </div>
+        <div class="domain-bar-track">
+          <div class="domain-bar-fill" style="width:${pct}%;background:${color}"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  examQuestions.forEach((q, i) => {
+    const userAnswer = answers[q.id];
+    const isCorrect = userAnswer === q.correct_index;
+    const scenario = allData.scenarios.find(s => s.id === q.scenario_id);
+
+    const yourAnswerText = userAnswer !== undefined
+      ? q.options[userAnswer].replace(/^[A-D]\) /, '')
+      : 'Not answered';
+
+    const correctAnswerText = q.options[q.correct_index].replace(/^[A-D]\) /, '');
+
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `
+      <div class="review-item-header" onclick="this.nextElementSibling.classList.toggle('open')">
+        <div class="review-status ${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? '✓' : '✗'}</div>
+        <span style="flex:1;font-weight:500">Q${i + 1}: ${q.question.substring(0, 80)}${q.question.length > 80 ? '…' : ''}</span>
+        <span style="color:var(--text-muted);font-size:12px">▼</span>
+      </div>
+      <div class="review-item-body">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text-muted)">
+          <span class="badge badge-d${q.domain}" style="margin-right:6px">${DOMAIN_NAMES[q.domain]}</span>
+          Scenario: ${scenario.name}
+        </div>
+        ${!isCorrect ? `<div class="review-answer your"><strong>Your answer:</strong> ${yourAnswerText}</div>` : ''}
+        <div class="review-answer correct-ans"><strong>Correct answer:</strong> ${correctAnswerText}</div>
+        <div class="review-explanation">${q.explanation}</div>
+      </div>
+    `;
+    reviewList.appendChild(item);
+  });
+}
+
+// ─────────────────────────────────────────
+// SCREEN MANAGEMENT
+// ─────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  if (id === 'exam-screen') el.style.display = '';
+}
+
+// ─────────────────────────────────────────
+// EVENT LISTENERS
+// ─────────────────────────────────────────
+document.getElementById('start-btn').addEventListener('click', async () => {
+  if (!allData) await loadData();
+  buildExam();
+  showScreen('exam-screen');
+  document.getElementById('header').style.display = 'flex';
+  renderQuestion(0);
+  startTimer();
+  examStarted = true;
+});
+
+document.getElementById('prev-btn').addEventListener('click', () => {
+  if (currentIndex > 0) renderQuestion(currentIndex - 1);
+});
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  if (currentIndex < examQuestions.length - 1) renderQuestion(currentIndex + 1);
+});
+
+document.getElementById('flag-btn').addEventListener('click', () => {
+  const q = examQuestions[currentIndex];
+  flagged[q.id] = !flagged[q.id];
+  buildQuestionMap();
+  renderQuestion(currentIndex);
+});
+
+document.getElementById('submit-btn').addEventListener('click', () => {
+  const unanswered = examQuestions.length - Object.keys(answers).length;
+  const msg = unanswered > 0
+    ? `You have ${unanswered} unanswered question(s). Submit anyway?`
+    : 'Submit the exam?';
+  if (confirm(msg)) submitExam();
+});
+
+document.getElementById('retry-btn').addEventListener('click', () => {
+  clearInterval(timerInterval);
+  examStarted = false;
+  showScreen('start-screen');
+  document.getElementById('header').style.display = 'none';
+  document.getElementById('progress-bar-fill').style.width = '0%';
+});
+
+document.getElementById('review-toggle-btn').addEventListener('click', () => {
+  const items = document.querySelectorAll('.review-item-body');
+  const anyOpen = [...items].some(el => el.classList.contains('open'));
+  items.forEach(el => el.classList.toggle('open', !anyOpen));
+  document.getElementById('review-toggle-btn').textContent =
+    anyOpen ? 'Expand all answers' : 'Collapse all';
+});
+
+// ─────────────────────────────────────────
+// PROGRESS BAR
+// ─────────────────────────────────────────
+function updateProgressBar() {
+  const answered = Object.keys(answers).length;
+  const pct = examQuestions.length ? (answered / examQuestions.length) * 100 : 0;
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+}
+
+// ─────────────────────────────────────────
+// DRAWER QUESTION MAP
+// ─────────────────────────────────────────
+function buildDrawerMap() {
+  const map = document.getElementById('drawer-question-map');
+  map.innerHTML = '';
+  examQuestions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'map-item';
+    div.textContent = i + 1;
+    if (answers[q.id] !== undefined) div.classList.add('answered');
+    if (flagged[q.id]) { div.classList.remove('answered'); div.classList.add('flagged'); }
+    if (i === currentIndex) div.classList.add('current');
+    div.addEventListener('click', () => {
+      closeDrawer();
+      renderQuestion(i);
+    });
+    map.appendChild(div);
+  });
+}
+
+function openDrawer() {
+  buildDrawerMap();
+  document.getElementById('map-drawer').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer() {
+  document.getElementById('map-drawer').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─────────────────────────────────────────
+// MOBILE NAV EVENTS
+// ─────────────────────────────────────────
+document.getElementById('mobile-prev-btn').addEventListener('click', () => {
+  if (currentIndex > 0) renderQuestion(currentIndex - 1);
+});
+
+document.getElementById('mobile-next-btn').addEventListener('click', () => {
+  if (currentIndex < examQuestions.length - 1) renderQuestion(currentIndex + 1);
+});
+
+document.getElementById('mobile-flag-btn').addEventListener('click', () => {
+  const q = examQuestions[currentIndex];
+  flagged[q.id] = !flagged[q.id];
+  buildQuestionMap();
+  renderQuestion(currentIndex);
+  document.getElementById('mobile-flag-btn').classList.toggle('flagged', !!flagged[q.id]);
+});
+
+document.getElementById('mobile-map-btn').addEventListener('click', openDrawer);
+
+document.getElementById('map-drawer-overlay').addEventListener('click', closeDrawer);
+
+document.getElementById('drawer-submit-btn').addEventListener('click', () => {
+  closeDrawer();
+  const unanswered = examQuestions.length - Object.keys(answers).length;
+  const msg = unanswered > 0
+    ? `You have ${unanswered} unanswered question(s). Submit anyway?`
+    : 'Submit the exam?';
+  if (confirm(msg)) submitExam();
+});
+
+document.addEventListener('keydown', e => {
+  if (!examStarted) return;
+  const q = examQuestions[currentIndex];
+  if (!q) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (currentIndex < examQuestions.length - 1) renderQuestion(currentIndex + 1);
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    if (currentIndex > 0) renderQuestion(currentIndex - 1);
+  }
+  if (['1', '2', '3', '4'].includes(e.key)) {
+    selectOption(q.id, parseInt(e.key) - 1);
+  }
+  if (e.key === 'f' || e.key === 'F') {
+    flagged[q.id] = !flagged[q.id];
+    buildQuestionMap();
+    renderQuestion(currentIndex);
+  }
+});
+</script>
+</body>
+</html>
